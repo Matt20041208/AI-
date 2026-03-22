@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>检查localStorage</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 600px; margin: 0 auto; }
+        .result { background: #f0f0f0; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        .error { background: #ffebee; color: #c62828; }
+        .success { background: #e8f5e8; color: #2e7d32; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>检查localStorage</h1>
+        
+        <div class="result" id="tokenResult">
+            <h3>Token:</h3>
+            <div id="tokenContent">加载中...</div>
+        </div>
+        
+        <div class="result" id="userResult">
+            <h3>User:</h3>
+            <div id="userContent">加载中...</div>
+        </div>
+        
+        <div class="result" id="testResult">
+            <h3>API测试结果:</h3>
+            <div id="testContent">点击测试按钮开始测试...</div>
+        </div>
+        
+        <button onclick="testApi()" style="padding: 10px 20px; margin: 10px 0; background: #42b883; color: white; border: none; border-radius: 4px; cursor: pointer;">
+            测试订单API
+        </button>
+    </div>
+    
+    <script>
+        // 检查localStorage
+        function checkLocalStorage() {
+            const token = localStorage.getItem('token');
+            const user = localStorage.getItem('user');
+            
+            document.getElementById('tokenContent').textContent = token || '没有找到token';
+            document.getElementById('userContent').textContent = user || '没有找到user信息';
+        }
+        
+        // 测试API
+        async function testApi() {
+            const token = localStorage.getItem('token');
+            const testContent = document.getElementById('testContent');
+            testContent.textContent = '测试中...';
+            
+            try {
+                const response = await fetch('http://localhost:8080/api/order/user/1', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (!response.ok) {
+                    testContent.innerHTML = `<span class="error">API请求失败: ${response.status} ${response.statusText}</span>`;
+                    return;
+                }
+                
+                const data = await response.json();
+                testContent.innerHTML = `<span class="success">API请求成功!</span><br>订单数量: ${Array.isArray(data) ? data.length : 0}`;
+            } catch (error) {
+                testContent.innerHTML = `<span class="error">测试失败: ${error.message}</span>`;
+            }
+        }
+        
+        // 页面加载时检查localStorage
+        checkLocalStorage();
+    </script>
+</body>
+</html>
