@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yulin.ecommerce.aicodehelper.mapper.ChatMemoryMapper">
+
+    <resultMap id="BaseResultMap" type="com.yulin.ecommerce.aicodehelper.entity.ChatMemory">
+        <id column="id" property="id"/>
+        <result column="memory_id" property="memoryId"/>
+        <result column="messages" property="messages"/>
+        <result column="max_messages" property="maxMessages"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <select id="selectByMemoryId" resultMap="BaseResultMap">
+        SELECT * FROM chat_memory WHERE memory_id = #{memoryId}
+    </select>
+
+    <insert id="insert" parameterType="com.yulin.ecommerce.aicodehelper.entity.ChatMemory">
+        INSERT INTO chat_memory (memory_id, messages, max_messages, create_time, update_time)
+        VALUES (#{memoryId}, #{messages}, #{maxMessages}, NOW(), NOW())
+    </insert>
+
+    <update id="update" parameterType="com.yulin.ecommerce.aicodehelper.entity.ChatMemory">
+        UPDATE chat_memory
+        SET messages = #{messages}, update_time = NOW()
+        WHERE memory_id = #{memoryId}
+    </update>
+
+    <delete id="deleteByMemoryId">
+        DELETE FROM chat_memory WHERE memory_id = #{memoryId}
+    </delete>
+</mapper>
